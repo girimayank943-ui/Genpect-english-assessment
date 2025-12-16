@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>GENPACT Language Skills - UNIQUE QUESTIONS ONLY</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif}
+        body{background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+        .assessment-container{width:100%;max-width:900px;background:#fff;border-radius:20px;box-shadow:0 20px 40px rgba(0,0,0,0.1);overflow:hidden}
+        .header{background:linear-gradient(135deg,#1e3a8a,#3b82f6);color:white;padding:30px;text-align:center}
+        .header h1{font-size:28px;margin-bottom:10px;font-weight:700}
+        .header p{font-size:16px;opacity:0.9}
+        .progress-bar{background:#f8fafc;padding:15px;border-bottom:1px solid #e2e8f0}
+        .progress{display:flex;background:#e2e8f0;height:8px;border-radius:4px;overflow:hidden;margin:10px 0}
+        .progress-fill{background:linear-gradient(90deg,#10b981,#34d399);height:100%;transition:width 0.3s ease;width:5%}
+        .timer{background:#1e293b;color:white;padding:12px 20px;border-radius:10px;font-size:18px;font-weight:600;text-align:center;display:inline-block}
+        .question-section{padding:30px}
+        .question{margin-bottom:25px}
+        .section-title{font-size:22px;font-weight:700;color:#1e293b;margin:25px 0 15px;padding:15px;background:#dbeafe;border-left:5px solid #3b82f6;border-radius:8px}
+        .q-number{font-size:20px;font-weight:700;color:#1e293b;margin-bottom:15px;padding:15px;background:#eff6ff;border-left:5px solid #10b981;border-radius:8px}
+        .question-text{font-size:18px;color:#1e293b;line-height:1.6;margin-bottom:20px;font-weight:500}
+        .options{display:grid;grid-template-columns:1fr 1fr;gap:15px;max-width:700px}
+        .option{display:flex;align-items:center;padding:18px 20px;border:2px solid #e2e8f0;border-radius:12px;cursor:pointer;transition:all 0.3s ease;font-size:16px;position:relative;overflow:hidden}
+        .option:hover{border-color:#3b82f6;transform:translateY(-2px);box-shadow:0 5px 15px rgba(59,130,246,0.2)}
+        .option.selected{border-color:#ef4444;background:#fef2f2}
+        .option.correct{border-color:#10b981 !important;background:#d1fae5 !important}
+        .option.incorrect{border-color:#ef4444 !important;background:#fef2f2 !important}
+        .option-radio{width:20px;height:20px;border:2px solid #9ca3af;border-radius:50%;margin-right:15px;flex-shrink:0;transition:all 0.3s}
+        .option.selected .option-radio{background:#ef4444;border-color:#ef4444}
+        .option.correct .option-radio{background:#10b981;border-color:#10b981}
+        .nav-buttons{display:flex;justify-content:space-between;margin-top:30px;padding-top:20px;border-top:2px solid #e2e8f0}
+        .btn{display:inline-block;padding:15px 30px;background:linear-gradient(135deg,#3b82f6,#1d4ed8);color:white;border:none;border-radius:10px;font-size:16px;font-weight:600;cursor:pointer;transition:all 0.3s;text-transform:uppercase;letter-spacing:1px}
+        .btn:hover{transform:translateY(-2px);box-shadow:0 10px 25px rgba(59,130,246,0.4)}
+        .btn:disabled{background:#9ca3af;cursor:not-allowed;transform:none}
+        .results{display:none;text-align:center;padding:40px}
+        .score-circle{width:200px;height:200px;border-radius:50%;background:conic-gradient(#10b981 0deg 0deg,#f59e0b 0deg 360deg);display:flex;align-items:center;justify-content:center;margin:0 auto 30px;position:relative}
+        .score-circle::after{content:attr(data-score);font-size:48px;font-weight:700;color:#1e293b;width:140px;height:140px;background:white;border-radius:50%;display:flex;align-items:center;justify-content:center}
+    </style>
+</head>
+<body>
+    <div class="assessment-container">
+        <div class="header">
+            <h1>🛡️ GENPACT</h1>
+            <p>Language Skills - English Assessment<br><small>Content Moderation | UNIQUE Questions Only | No Duplicate Options</small></p>
+        </div>
+        
+        <div class="progress-bar">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+                <div>Q<span id="qnum">1</span>/28 UNIQUE</div>
+                <div class="progress"><div class="progress-fill" id="prog"></div></div>
+                <div class="timer" id="timer">12:00</div>
+            </div>
+        </div>
+
+        <div class="question-section" id="quiz">
+            <div class="question">
+                <div class="q-number" id="q-number">Q1</div>
+                <div class="question-text" id="question-text"></div>
+                <div class="options" id="options"></div>
+            </div>
+        </div>
+
+        <div class="results" id="results">
+            <div class="score-circle" id="scoreCircle" data-score="0"></div>
+            <div class="status" id="status"></div>
+            <button class="btn" onclick="restart()">Retake Test</button>
+        </div>
+
+        <div class="nav-buttons">
+            <button class="btn" id="prev" onclick="prevQ()" disabled>Previous</button>
+            <button class="btn" id="next" onclick="nextQ()">Next</button>
+            <button class="btn" id="submit" onclick="submitTest()" style="display:none">Submit Test</button>
+        </div>
+    </div>
+
+    <script>
+        const UNIQUE_QUESTIONS_ONLY = [
+            // GRAMMAR FILL-IN GAPS (Unique)
+            {q:"He left before I arrived", opts:["had","would","is","has","?"], correct:0},
+            {q:"Have you seen Vclav's new Harley Davidson", opts:["usually","ever","somebody","already","?"], correct:3},
+            
+            // DEFINITIONS TYPE 1 (Unique - no option repeats)
+            {q:"a fight between two over honor", opts:["day","duel","dear","dead","?"], correct:1},
+            {q:"at this location", opts:["hat","here","hatch","hasty","?"], correct:1},
+            {q:"watery", opts:["wet","weight","well","welcome","?"], correct:0},
+            {q:"the sameness or monotony of utterance", opts:["tenet","sol","technography","monotone","?"], correct:3},
+            {q:"speed of sound", opts:["minute","minimum","mach","minor","?"], correct:2},
+            {q:"theme, subject of conversation", opts:["badge","consumption","topic","aircraft","?"], correct:2},
+            {q:"remain in readiness", opts:["wait","white","widow","wise","?"], correct:0},
+            {q:"meal, nourishment", opts:["folder","feed","breadth","town","?"], correct:1},
+            
+            // SPELLING PAIRS (Unique - 1 per word pair)
+            {q:"Choose correct spelling", opts:["enought","enough","?"], correct:1},
+            {q:"Choose correct spelling", opts:["darc","dark","?"], correct:1},
+            {q:"Choose correct spelling", opts:["necessary","neccessary","?"], correct:0},
+            {q:"Choose correct spelling", opts:["upstairs","upstaires","?"], correct:0},
+            {q:"Choose correct spelling", opts:["competent","competant","?"], correct:0},
+            {q:"Choose correct spelling", opts:["sentense","sentence","?"], correct:1},
+            {q:"Choose correct spelling", opts:["yeild","yield","?"], correct:1},
+            {q:"Choose correct spelling", opts:["quarel","quarrel","?"], correct:1},
+            {q:"Choose correct spelling", opts:["lorry","lory","?"], correct:0},
+            {q:"Choose correct spelling", opts:["verbaly","verbally","?"], correct:1},
+            
+            // MORE DEFINITIONS (Unique)
+            {q:"adverb used to emphasize that something is completely true", opts:["sometimes","absolutely","also","willingly","?"], correct:1},
+            {q:"a unit of energy or work", opts:["jobless","joule","jock","job","?"], correct:1},
+            {q:"to escape from", opts:["elude","ease","easily","eastern","?"], correct:0},
+            {q:"indisputable, incontestable", opts:["lavish","incontrovertible","gluttonous","blithe","?"], correct:1},
+            {q:"friendly", opts:["cryptic","erratic","extemporaneous","amiable","?"], correct:3},
+            {q:"nautical unit of depth, unit of length equal to six feet", opts:["fathom","prognosis","confederate","emissary","?"], correct:0}
+        ];
+        
+        let currentQ = 0, score = 0, timeLeft = 720, answers = {}, timer, feedbackShown = false;
+        
+        function init(){
+            loadQuestion();
+            startTimer();
+        }
+        
+        function loadQuestion(){
+            const q = UNIQUE_QUESTIONS_ONLY[currentQ];
+            document.getElementById('q-number').textContent = `Q${currentQ + 1}`;
+            document.getElementById('question-text').textContent = q.q;
+            
+            const optsEl = document.getElementById('options');
+            optsEl.innerHTML = q.opts.map((o, i) => 
+                `<div class="option" data-idx="${i}"><div class="option-radio"></div>${String.fromCharCode(65 + i)}. ${o}</div>`
+            ).join('');
+            
+            document.querySelectorAll('.option').forEach(el => {
+                el.onclick = () => selectOption(el);
+            });
+            
+            document.querySelectorAll('.option').forEach(o => {
+                o.classList.remove('selected', 'correct', 'incorrect');
+            });
+            
+            if (answers[currentQ] !== undefined) {
+                const prevEl = document.querySelector(`[data-idx="${answers[currentQ]}"]`);
+                if (prevEl) prevEl.classList.add('selected');
+            }
+            
+            feedbackShown = false;
+            updateNav();
+        }
+        
+        function selectOption(el){
+            document.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+            el.classList.add('selected');
+            answers[currentQ] = parseInt(el.dataset.idx);
+            
+            setTimeout(() => {
+                const correctIdx = UNIQUE_QUESTIONS_ONLY[currentQ].correct;
+                document.querySelectorAll('.option').forEach((option, i) => {
+                    if (i === correctIdx) {
+                        option.classList.add('correct');
+                    } else if (i === answers[currentQ] && i !== correctIdx) {
+                        option.classList.add('incorrect');
+                    }
+                });
+                feedbackShown = true;
+            }, 500);
+        }
+        
+        function nextQ(){
+            if (answers[currentQ] !== undefined && feedbackShown) {
+                if (answers[currentQ] === UNIQUE_QUESTIONS_ONLY[currentQ].correct) score++;
+            }
+            
+            if (currentQ < UNIQUE_QUESTIONS_ONLY.length - 1) {
+                currentQ++;
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+        
+        function prevQ(){
+            if (currentQ > 0) {
+                currentQ--;
+                loadQuestion();
+            }
+        }
+        
+        function updateNav(){
+            document.getElementById('prev').disabled = currentQ === 0;
+            document.getElementById('qnum').textContent = currentQ + 1;
+            document.getElementById('prog').style.width = `${((currentQ + 1) / UNIQUE_QUESTIONS_ONLY.length) * 100}%`;
+        }
+        
+        function startTimer(){
+            timer = setInterval(() => {
+                timeLeft--;
+                const m = Math.floor(timeLeft / 60);
+                const s = timeLeft % 60;
+                document.getElementById('timer').textContent = `${m}:${s.toString().padStart(2, '0')}`;
+                if (timeLeft <= 0) submitTest();
+            }, 1000);
+        }
+        
+        function submitTest(){
+            clearInterval(timer);
+            showResults();
+        }
+        
+        function showResults(){
+            document.getElementById('quiz').style.display = 'none';
+            document.getElementById('results').style.display = 'block';
+            
+            const pct = Math.round((score / UNIQUE_QUESTIONS_ONLY.length) * 100);
+            document.getElementById('scoreCircle').setAttribute('data-score', `${score}/${UNIQUE_QUESTIONS_ONLY.length} (${pct}%)`);
+            document.getElementById('status').textContent = pct >= 80 ? '🎯 GENPACT READY!' : '📚 Practice More';
+            
+            const gradientEnd = pct * 3.6;
+            document.getElementById('scoreCircle').style.background = 
+                `conic-gradient(${pct >= 80 ? '#10b981' : '#f59e0b'} 0deg ${gradientEnd}deg, #9ca3af ${gradientEnd}deg 360deg)`;
+        }
+        
+        function restart(){
+            currentQ = 0; score = 0; timeLeft = 720; answers = {}; feedbackShown = false;
+            document.getElementById('quiz').style.display = 'block';
+            document.getElementById('results').style.display = 'none';
+            clearInterval(timer);
+            init();
+        }
+        
+        init();
+    </script>
+</body>
+</html>
